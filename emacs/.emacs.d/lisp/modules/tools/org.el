@@ -1,38 +1,34 @@
 ;;; -*- lexical-binding: t; -*-
 (use-package org
+  :straight (:type built-in)
+  :hook ((org-mode . org-indent-mode)
+         (org-mode . visual-line-mode))
   :config
   (setq org-ellipsis " 󱞱"
         org-pretty-entities t
         org-confirm-babel-evaluate nil
         org-highest-priority 1
         org-lowest-priority 4
-        org-default-priority 4)
-  :hook ((org-mode . org-indent-mode)
-         (org-mode . visual-line-mode)))
+        org-default-priority 4))
 
 (use-package org-fancy-priorities
+  :hook (org-mode . org-fancy-priorities-mode)
   :config
   (setq org-fancy-priorities-list '((?1 . "[High]")
                                     (?2 . "[Medium]")
                                     (?3 . "[Low]")
-                                    (?4 . "[Backlog]")))
-  :hook (org-mode . org-fancy-priorities-mode))
-
+                                    (?4 . "[Backlog]"))))
 
 (use-package textui
-  :straight (:host github :repo "yibie/textui" :build nil)
+  :straight (:host github :repo "yibie/textui"
+                   :build (:not compile native-compile))
   :defer t)
 
 (use-package org-table-widget
-  :straight (:host github :repo "yibie/org-table-widget" :build nil)
+  :straight (:host github :repo "yibie/org-table-widget"
+                   :build (:not compile native-compile))
   :defer t)
 
-;; After use-package has run straight, manually add the repo directories
-(let ((repos (expand-file-name ".cache/straight/repos" user-emacs-directory)))
-  (add-to-list 'load-path (expand-file-name "textui" repos))
-  (add-to-list 'load-path (expand-file-name "org-table-widget" repos)))
-
-;; Load and enable after org-mode is up
 (add-hook 'org-mode-hook
           (lambda ()
             (require 'textui)
@@ -43,7 +39,6 @@
   :hook (org-mode . org-table-sticky-header-mode))
 
 (use-package org-super-agenda
-  :after org
   :hook (org-agenda-mode . org-super-agenda-mode))
 
 (use-package org-rich-yank
@@ -58,7 +53,6 @@
   :config (setq-default org-download-image-dir "~/Org/assets/images"))
 
 (use-package org-auto-tangle
-  :after org
   :hook (org-mode . org-auto-tangle-mode)
   :config (setq org-auto-tangle-default t))
 
@@ -68,14 +62,17 @@
 (use-package ob-rust :defer t)
 (use-package ob-typescript :defer t)
 
-(org-babel-do-load-languages
- 'org-babel-load-languages
- '((emacs-lisp . t)
-   (python . t)
-   (shell . t)
-   (js . t)
-   (C . t)
-   (lua . t)
-   (nix . t)
-   (go . t)
-   (rust . t)))
+(with-eval-after-load 'org
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((emacs-lisp . t)
+     (python . t)
+     (shell . t)
+     (js . t)
+     (C . t)
+     (lua . t)
+     (nix . t)
+     (go . t)
+     (kotlin . t)
+     (rust . t)
+     (typescript . t))))

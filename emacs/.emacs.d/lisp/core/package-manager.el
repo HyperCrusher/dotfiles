@@ -18,3 +18,4 @@
 (straight-use-package 'use-package)
 (setq straight-use-package-by-default t)
 (setq use-package-always-defer nil)
+(straight-use-package '(org :type built-in))
