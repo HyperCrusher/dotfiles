@@ -17,6 +17,7 @@
         (kotlin "https://github.com/tree-sitter-grammars/tree-sitter-kotlin")
         (make "https://github.com/tree-sitter-grammars/tree-sitter-make")
         (markdown "https://github.com/ikatyang/tree-sitter-markdown")
+        (odin "https://github.com/tree-sitter-grammars/tree-sitter-odin")
         (python "https://github.com/tree-sitter/tree-sitter-python")
         (rust "https://github.com/tree-sitter/tree-sitter-rust")
         (scss "https://github.com/tree-sitter-grammars/tree-sitter-scss")
@@ -62,6 +63,10 @@
 
 (use-package markdown-mode
   :commands (markdown-mode))
+
+(use-package odin-ts-mode
+  :straight (:host github :repo "Sampie159/odin-ts-mode")
+  :mode ("\\.odin\\'" . odin-ts-mode))
 
 (use-package rust-mode
   :init

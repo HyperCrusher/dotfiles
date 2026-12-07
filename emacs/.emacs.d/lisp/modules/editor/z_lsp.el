@@ -11,8 +11,10 @@
   :init
   (global-lsp-bridge-mode)
   :config
-  (setq lsp-bridge-complete-manually t)
-  (setq lsp-bridge-enable-diagnostics nil
+  (setq lsp-bridge-python-command
+        (expand-file-name "~/.emacs.d/lsp-bridge-venv/bin/python")
+        lsp-bridge-complete-manually t
+        lsp-bridge-enable-diagnostics nil
         lsp-bridge-enable-hover-diagnostic nil
         lsp-bridge-enable-signature-help nil
         lsp-bridge-enable-document-highlight nil
