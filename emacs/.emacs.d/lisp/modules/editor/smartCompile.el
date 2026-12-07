@@ -36,16 +36,18 @@
 (defun scompile (arg)
   (interactive "P")
   (let* ((root (scompile-root))
-         (existing (unless arg (scompile-read-command root)))
-         (raw-command (or existing
-                          (read-from-minibuffer
-                           "Compile command: "
-                           (or existing compile-command "make -j")))))
-    (unless (equal raw-command existing)
-      (scompile-write-command root raw-command))
+         (stored (scompile-read-command root))
+         (command (if (and stored (not arg))
+                      stored
+                    (read-from-minibuffer
+                     "Compile command: "
+                     (or stored "make -j")))))
+    (unless (equal command stored)
+      (scompile-write-command root command))
     (let ((default-directory root)
-          (full-command (format "cd %s && %s" (shell-quote-argument root) raw-command)))
-      (compile full-command))))
+          (process-connection-type nil)
+          (compile-command compile-command))
+      (compile command))))
 
 (defun scompile-clear ()
   (interactive)
