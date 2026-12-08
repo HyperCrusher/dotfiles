@@ -290,28 +290,38 @@ Body rules:
 
 Output only the commit message. Do not include explanations, commentary, or code fences.")
   :config
-  (setq gptel-commit-stream nil
-        gptel-commit-model 'deepseek-v4-flash)
+  (setq gptel-commit-stream nil)
 
-  (defun ai-commit-lite ()
-    (let ((gptel-backend ai-lite-backend)
-          (gptel-model 'deepseek-v4-flash)
-          (gptel-commit-model 'deepseek-v4-flash))
-      (call-interactively #'gptel-commit)))
+  (defvar ai-commit--profile nil
+    "Cons of (BACKEND . MODEL) used for the next gptel-commit request.")
 
-  (defun ai-commit-max ()
-    (let ((gptel-backend ai-max-backend)
-          (gptel-model 'deepseek-v4-pro)
-          (gptel-commit-model 'deepseek-v4-pro))
-      (call-interactively #'gptel-commit)))
+  (defun ai-commit--apply-profile (orig &rest args)
+    (if ai-commit--profile
+        (let ((gptel-commit-backend (car ai-commit--profile))
+              (gptel-model (cdr ai-commit--profile)))
+          (apply orig args))
+      (apply orig args)))
 
-  (defun ai-commit (mode)
-    (interactive
-     (list (completing-read "AI commit: " '("lite" "max") nil t nil nil "lite")))
-    (pcase mode
-      ("lite" (ai-commit-lite))
-      ("max" (ai-commit-max))
-      (_ (user-error "Unknown AI commit mode: %s" mode)))))
+  (advice-add 'gptel-commit--generate-message :around #'ai-commit--apply-profile)
+
+  (defun ai-commit--read-profile ()
+    "Prompt for lite/max and set `ai-commit--profile'."
+    (setq ai-commit--profile
+          (pcase (completing-read "AI commit: " '("lite" "max") nil t nil nil "lite")
+            ("lite" (cons ai-lite-backend 'deepseek-v4-flash))
+            ("max"  (cons ai-max-backend  'deepseek-v4-pro)))))
+
+  (defun ai-commit ()
+    "Pick lite/max, then generate a commit message from the staged diff."
+    (interactive)
+    (ai-commit--read-profile)
+    (call-interactively #'gptel-commit))
+
+  (defun ai-commit-rationale ()
+    "Pick lite/max, then write a rationale before generating the commit message."
+    (interactive)
+    (ai-commit--read-profile)
+    (call-interactively #'gptel-commit-rationale)))
 
 (with-eval-after-load 'evil
   (add-hook 'git-commit-mode-hook
